@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="KEYBOUND is a piano-powered platform adventure. Learn notes, practise chords and play through levels.">
+<title>KEYBOUND — Musical Adventure</title>
+<script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+    <div class="logo">KEYBOUND<span>.</span></div>
+    <div class="header-right">
+        <div class="status" id="midiStatus">MIDI DISCONNECTED</div>
+    </div>
+</header>
+
+<main>
+
+    <section class="heading">
+        <div>
+            <div class="eyebrow">A MUSICAL PLATFORM ADVENTURE</div>
+            <h1>THE LOST WORLD</h1>
+        </div>
+
+        <div class="stats">
+            <div>
+                <div class="stat-label">LEVEL</div>
+                <div class="stat-value" id="level">01 / 06</div>
+            </div>
+            <div>
+                <div class="stat-label">SCORE</div>
+                <div class="stat-value" id="score">0000</div>
+            </div>
+            <div>
+                <div class="stat-label">BEST</div>
+                <div class="stat-value" id="bestScore">0000</div>
+            </div>
+        </div>
+    </section>
+
+
+    <nav class="feature-nav" aria-label="Piano features">
+        <button class="feature-tab active" data-tab="adventure" onclick="switchFeature('adventure',this)">ADVENTURE</button>
+        <button class="feature-tab" data-tab="theory" onclick="switchFeature('theory',this)">PIANO THEORY</button>
+        <button class="feature-tab" data-tab="practice" onclick="switchFeature('practice',this)">CHORD PRACTICE</button>
+        <button class="feature-tab" data-tab="freeplay" onclick="switchFeature('freeplay',this)">FREE PLAY</button>
+        <button class="feature-tab" data-tab="songs" onclick="switchFeature('songs',this)">SONG PRACTICE</button>
+    </nav>
+    <div id="adventureSection" class="feature-section active"></div>
+
+    <div class="progress">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <section class="game">
+        <canvas id="world" width="1000" height="460"></canvas>
+        <div class="game-label" id="worldLabel">WORLD 01 — THE BEGINNING</div>
+
+        <!-- MAIN MENU -->
+        <div class="overlay show" id="menu">
+            <div class="modal">
+                <div class="modal-tag">WELCOME TO YOUR ADVENTURE</div>
+                <h2>KEYBOUND.</h2>
+                <p class="modal-desc">
+                    A world where music controls your destiny.
+                    Run, jump, learn chords and defeat musical bosses.
+                </p>
+
+                <div class="lesson-box">
+                    <h3>HOW TO PLAY</h3>
+                    <p>
+                        SPACE / ↑ — Jump over obstacles.<br>
+                        MIDI keyboard — Play musical notes.<br>
+                        A W S E D F T G Y H U J — Computer piano.<br>
+                        Correct chords — Unlock gates and defeat bosses.
+                    </p>
+                    <p class="piano-tip" id="savedRecord">PERSONAL BEST: 0 · FURTHEST GATE: 0/06 · COMPLETIONS: 0</p>
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn" onclick="startTutorial()">
+                        LEARN FIRST
+                    </button>
+                    <button class="btn secondary" onclick="startGame()">
+                        SKIP TUTORIAL
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHORD CHALLENGE -->
+        <div class="overlay" id="challenge">
+            <div class="modal">
+                <div class="modal-tag" id="challengeTag">MUSICAL GATE</div>
+                <h2 id="chordName">C MAJOR</h2>
+                <p class="modal-desc" id="chordDescription"></p>
+
+                <div class="sheet" id="sheet"></div>
+                <div class="sheet-label" id="sheetLabel"></div>
+
+                <div class="detected" id="detected">
+                    WAITING FOR YOUR NOTES...
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn" onclick="playExample()">
+                        HEAR THE CHORD
+                    </button>
+                    <button class="btn secondary" onclick="showLesson()">
+                        TEACH ME
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LESSON / MISTAKE -->
+        <div class="overlay" id="lesson">
+            <div class="modal">
+                <div class="modal-tag" id="lessonTag">LEARNING MOMENT</div>
+                <h2 id="lessonTitle">LET'S LEARN!</h2>
+                <p class="modal-desc" id="lessonDescription"></p>
+
+                <div class="lesson-box">
+                    <h3>THE CHORD YOU NEED</h3>
+                    <div class="lesson-notes" id="lessonNotes"></div>
+                    <p id="lessonExplanation"></p>
+                </div>
+
+                <div class="sheet" id="lessonSheet"></div>
+
+                <p class="modal-desc">
+                    Try playing the notes together. You can listen to
+                    the chord first if you need help.
+                </p>
+
+                <div class="modal-buttons">
+                    <button class="btn" onclick="playExample()">
+                        LISTEN
+                    </button>
+                    <button class="btn secondary" onclick="backToChallenge()">
+                        TRY AGAIN
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOSS INTRO -->
+        <div class="overlay" id="bossIntro">
+            <div class="modal">
+                <div class="modal-tag">FINAL ENCOUNTER</div>
+                <h2>THE DISSONANT</h2>
+                <p class="modal-desc">
+                    A creature born from broken melodies.
+                    It can only be defeated through harmony.
+                </p>
+
+                <div class="adventure-symbol">◈</div>
+
+                <div class="lesson-box">
+                    <h3>THE BOSS BATTLE</h3>
+                    <p>
+                        Three musical attacks. Three correct chords.
+                        Each correct chord removes one health point.
+                        Wrong notes will give you a chance to learn.
+                    </p>
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn" onclick="startBoss()">
+                        START BATTLE
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOSS CHALLENGE -->
+        <div class="overlay" id="bossChallenge">
+            <div class="modal">
+                <div class="modal-tag">BOSS BATTLE — THE DISSONANT</div>
+                <h2 id="bossChordName">C MAJOR</h2>
+
+                <div class="boss-health" id="bossHealth"></div>
+
+                <p class="modal-desc" id="bossDescription">
+                    Play the correct chord to damage the boss.
+                </p>
+
+                <div class="sheet" id="bossSheet"></div>
+                <div class="sheet-label" id="bossSheetLabel"></div>
+
+                <div class="detected" id="bossDetected">
+                    WAITING FOR YOUR NOTES...
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn" onclick="playExample()">
+                        HEAR THE CHORD
+                    </button>
+                    <button class="btn secondary" onclick="showLesson()">
+                        TEACH ME
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VICTORY -->
+        <div class="overlay" id="victory">
+            <div class="modal">
+                <div class="modal-tag">ADVENTURE COMPLETE</div>
+                <h2>YOU DID IT.</h2>
+                <p class="modal-desc">
+                    You defeated The Dissonant and brought harmony
+                    back to the world.
+                </p>
+
+                <div class="lesson-box">
+                    <h3>YOUR RESULTS</h3>
+                    <p id="results"></p>
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn" onclick="restart()">
+                        PLAY AGAIN
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="bottom-grid">
+
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title">PIANO INPUT</div>
+                <div class="panel-subtitle">LIVE NOTES</div>
+            </div>
+
+            <div class="keyboard" id="keyboard"></div>
+            <div class="note-list" id="noteList">
+                <span class="note-pill">NO NOTES PLAYED</span>
+            </div>
+
+            <p class="help">
+                Computer piano: A W S E D F T G Y H U J.<br>
+                Use a MIDI keyboard for the full experience.
+            </p>
+
+            <div class="actions">
+                <button class="btn" onclick="connectMIDI()">
+                    CONNECT MIDI
+                </button>
+                <button class="btn secondary" onclick="toggleSound()" id="soundBtn">
+                    SOUND ON
+                </button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title">YOUR ADVENTURE</div>
+                <div class="panel-subtitle" id="gateStatus">READY</div>
+            </div>
+
+            <h2 id="adventureTitle" class="adventure-title">
+                The Lost World
+            </h2>
+
+            <p class="help" id="adventureText">
+                Learn chords, overcome obstacles and defeat
+                the musical boss.
+            </p>
+
+            <p class="help" id="feedback">
+                Press SPACE to jump once the game begins.
+            </p>
+
+            <div class="actions">
+                <button class="btn secondary" onclick="restart()">
+                    RESTART GAME
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+
+    <section id="theorySection" class="feature-section">
+        <div class="feature-grid">
+            <article class="feature-card">
+                <div class="eyebrow">START WITH THE BASICS</div>
+                <h2>Find your way around the piano</h2>
+                <p>Every white key repeats in the order C, D, E, F, G, A, B. The two-black-key group helps you find C: it is the white key immediately to the left of the group.</p>
+                <div class="theory-keyboard" id="theoryKeyboard"></div>
+                <div class="key-legend">
+                    <span class="target">C = start of the pattern</span><span>Black keys = sharps / flats</span>
+                </div>
+                <div class="theory-controls">
+                    <button class="btn" onclick="highlightTheoryNote('C')">FIND MIDDLE C</button>
+                    <button class="btn secondary" onclick="highlightTheoryNote('F')">FIND F</button>
+                    <button class="btn secondary" onclick="highlightTheoryNote('G')">FIND G</button>
+                </div>
+                <p class="piano-tip">Middle C is C4 (MIDI note 60). Select FIND MIDDLE C to locate it.</p>
+            </article>
+            <article class="feature-card">
+                <div class="eyebrow">READ THE NOTES</div>
+                <h2>How sheet music works</h2>
+                <div id="theorySheet"></div>
+                <div class="theory-copy">
+                    <strong>Treble clef — the right hand</strong>
+                    <p>The five lines from bottom to top are E, G, B, D, F. The spaces are F, A, C, E. Notes move up one letter each time you move to the next line or space.</p>
+                </div>
+                <div class="theory-copy">
+                    <strong>Chords</strong>
+                    <p>A chord is two or more notes played together. C major uses C, E and G. The notes are shown together on the staff and highlighted on the piano.</p>
+                </div>
+            </article>
+        </div>
+        <article class="feature-card song-feature-card">
+            <div class="eyebrow">QUICK THEORY LESSONS</div>
+            <h2>Learn one idea at a time</h2>
+            <div class="practice-chord">
+                <button onclick="showTheoryLesson('keys')">WHITE & BLACK KEYS</button>
+                <button onclick="showTheoryLesson('octaves')">OCTAVES</button>
+                <button onclick="showTheoryLesson('staff')">READING THE STAFF</button>
+                <button onclick="showTheoryLesson('major')">MAJOR CHORDS</button>
+                <button onclick="showTheoryLesson('minor')">MINOR CHORDS</button>
+                <button onclick="showTheoryLesson('sevenths')">SEVENTH CHORDS</button>
+            </div>
+            <div class="theory-copy" id="theoryLesson">
+                <strong>Start here: piano keys</strong>
+                <p>There are seven note names: C, D, E, F, G, A and B. Then the pattern repeats in the next octave.</p>
+            </div>
+        </article>
+    </section>
+
+    <section id="practiceSection" class="feature-section">
+        <article class="feature-card">
+            <div class="eyebrow">BUILD YOUR CHORD SKILLS</div>
+            <h2>Chord practice</h2>
+            <p>Choose a chord, read its notes on the staff, then play all of them together on the piano below.</p>
+            <p class="piano-tip">BEGINNER — TRIADS</p>
+            <div class="practice-chord" id="practiceChordButtons">
+                <button class="active" onclick="selectPracticeChord(0,this)">C MAJOR</button>
+                <button onclick="selectPracticeChord(1,this)">G MAJOR</button>
+                <button onclick="selectPracticeChord(2,this)">A MINOR</button>
+                <button onclick="selectPracticeChord(3,this)">F MAJOR</button>
+                <button onclick="selectPracticeChord(4,this)">D MINOR</button>
+                <button onclick="selectPracticeChord(5,this)">E MINOR</button>
+            </div>
+            <p class="piano-tip">ADVANCED — SEVENTH CHORDS</p>
+            <div class="practice-chord">
+                <button onclick="selectPracticeChord(6,this)">C MAJOR 7</button>
+                <button onclick="selectPracticeChord(7,this)">D MINOR 7</button>
+                <button onclick="selectPracticeChord(8,this)">G 7</button>
+            </div>
+            <div class="sheet" id="practiceSheet"></div>
+            <p class="sheet-label" id="practiceLabel">C4 · E4 · G4</p>
+            <div class="detected" id="practiceFeedback">PLAY THE HIGHLIGHTED NOTES TO PRACTISE.</div>
+            <div class="theory-copy" id="practiceExplanation"></div>
+            <div class="actions"><button class="btn" onclick="playPracticeChord()">HEAR THIS CHORD</button></div>
+        </article>
+    </section>
+
+    <section id="freeplaySection" class="feature-section">
+        <article class="feature-card">
+            <div class="eyebrow">NO RULES. JUST PLAY.</div>
+            <h2>Free play</h2>
+            <p>Use your computer keyboard, click the piano keys, or connect a MIDI keyboard. Try melodies and chords without a game challenge.</p>
+            <div class="theory-copy">
+                <strong>Computer keyboard map</strong>
+                <p>A W S E D F T G Y H U J = C4 through B4. Hold multiple keys to play chords.</p>
+            </div>
+            <p class="audio-status" id="grandPianoStatus">GRAND PIANO: LOADING SAMPLED INSTRUMENT…</p>
+            <div class="actions"><button class="btn secondary" onclick="retryPiano()">RETRY PIANO AUDIO</button></div>
+        </article>
+    </section>
+
+    <section id="songsSection" class="feature-section">
+        <article class="feature-card">
+            <div class="eyebrow">PLAY STEP BY STEP</div>
+            <h2>Song practice</h2>
+            <p>Start with short note patterns. Each step shows the note name so you can find it before playing.</p>
+            <div class="song-list">
+                <button class="song-item" onclick="startSong('twinkle')">Twinkle, Twinkle <small>BEGINNER · C MAJOR</small></button>
+                <button class="song-item" onclick="startSong('ode')">Ode to Joy <small>BEGINNER · C MAJOR</small></button>
+            </div>
+            <div class="sheet" id="songSheet"></div>
+            <div class="theory-copy" id="songPracticeInfo"><strong>Choose a song</strong><p>You'll see the next note on the staff before you play it.</p></div>
+            <div class="actions"><button class="btn" onclick="songNext()">SKIP NOTE</button><button class="btn secondary" onclick="stopSong()">STOP</button></div>
+        </article>
+    </section>
+
+</main>
+
+<footer>KEYBOUND — FIND YOUR WAY THROUGH MUSIC</footer>
+
+<script src="script.js" defer></script>
+
+</body>
+</html>

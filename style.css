@@ -1,0 +1,515 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    --bg:#090909;
+    --panel:#141414;
+    --line:#303030;
+    --white:#f5f5f0;
+    --muted:#888;
+    --green:#c9ffb4;
+    --red:#ffaaaa;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+
+body {
+    background:var(--bg);
+    color:var(--white);
+    font-family:'Outfit',sans-serif;
+    min-height:100vh;
+}
+
+button {font-family:inherit;cursor:pointer}
+
+header {
+    height:70px;
+    padding:0 5%;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo {
+    font-size:23px;
+    font-weight:900;
+    letter-spacing:5px;
+}
+
+.logo span {color:#777}
+
+.header-right {
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.status {
+    font:10px 'DM Mono',monospace;
+    color:#888;
+}
+
+.status.connected {color:var(--green)}
+
+main {
+    max-width:1200px;
+    padding:30px 20px;
+    margin:auto;
+}
+
+.heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    margin-bottom:20px;
+}
+
+.eyebrow {
+    font:10px 'DM Mono',monospace;
+    color:#888;
+    letter-spacing:3px;
+    margin-bottom:9px;
+}
+
+h1 {font-size:30px;font-weight:800}
+
+.stats {display:flex;gap:25px}
+
+.stat-label {
+    font:10px 'DM Mono',monospace;
+    color:#777;
+}
+
+.stat-value {
+    font:18px 'DM Mono',monospace;
+    margin-top:7px;
+}
+
+.progress {
+    height:3px;
+    background:#292929;
+    margin-bottom:15px;
+}
+
+.progress-fill {
+    height:100%;
+    width:0%;
+    background:white;
+    transition:width .4s;
+}
+
+.game {
+    position:relative;
+    border:1px solid #333;
+    background:#111;
+    overflow:hidden;
+}
+
+canvas {
+    width:100%;
+    display:block;
+}
+
+.game-label {
+    position:absolute;
+    top:17px;
+    left:18px;
+    font:10px 'DM Mono',monospace;
+    color:#aaa;
+    letter-spacing:2px;
+    pointer-events:none;
+}
+
+.bottom-grid {
+    display:grid;
+    grid-template-columns:1fr 1.3fr;
+    gap:15px;
+    margin-top:15px;
+}
+
+.panel {
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:22px;
+    min-width:0;
+}
+
+.panel-head {
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:18px;
+}
+
+.panel-title {
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:2px;
+}
+
+.panel-subtitle {
+    font:9px 'DM Mono',monospace;
+    color:#777;
+}
+
+.keyboard {
+    display:flex;
+    height:105px;
+    position:relative;
+    touch-action:none;
+    user-select:none;
+}
+
+.white-key {
+    flex:1;
+    background:#eee;
+    color:#111;
+    border:1px solid #aaa;
+    display:flex;
+    align-items:end;
+    justify-content:center;
+    padding-bottom:8px;
+    font-size:10px;
+    min-width:0;
+}
+
+.black-key {
+    position:absolute;
+    z-index:2;
+    top:0;
+    height:62%;
+    width:7%;
+    background:#080808;
+    color:white;
+    border:1px solid #555;
+    transform:translateX(-50%);
+    display:flex;
+    justify-content:center;
+    align-items:end;
+    padding-bottom:5px;
+    font-size:8px;
+}
+
+.white-key.active,.black-key.active {
+    background:#999;
+    color:white;
+}
+
+.note-list {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:15px;
+}
+
+.note-pill {
+    padding:7px 10px;
+    background:#222;
+    border:1px solid #444;
+    font:11px 'DM Mono',monospace;
+    color:#aaa;
+}
+
+.note-pill.active {
+    color:var(--green);
+    border-color:var(--green);
+}
+
+.help {
+    font-size:11px;
+    color:#777;
+    line-height:1.8;
+    margin-top:15px;
+}
+
+.actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:17px;
+}
+
+.btn {
+    background:white;
+    color:black;
+    border:1px solid white;
+    padding:12px 17px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.btn.secondary {
+    background:transparent;
+    color:white;
+    border-color:#444;
+}
+
+.btn:hover {opacity:.8}
+
+.overlay {
+    position:absolute;
+    inset:0;
+    z-index:10;
+    background:rgba(0,0,0,.91);
+    backdrop-filter:blur(8px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+    overflow-y:auto;
+}
+
+.overlay.show {display:flex}
+
+.modal {
+    width:min(600px,100%);
+    background:#141414;
+    border:1px solid #555;
+    padding:30px;
+    text-align:center;
+    max-height:100%;
+    overflow-y:auto;
+    animation:appear .25s ease;
+}
+
+@keyframes appear {
+    from {opacity:0;transform:translateY(12px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.modal-tag {
+    font:10px 'DM Mono',monospace;
+    letter-spacing:3px;
+    color:#999;
+}
+
+.modal h2 {
+    font-size:36px;
+    margin:12px 0 5px;
+}
+
+.modal-desc {
+    font-size:13px;
+    color:#999;
+    line-height:1.7;
+}
+
+.modal-buttons {
+    display:flex;
+    justify-content:center;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+.sheet {
+    background:#f0efe9;
+    margin:20px auto 10px;
+    padding:8px;
+    max-width:440px;
+}
+
+.sheet svg {width:100%;display:block}
+
+.sheet-label {
+    font:11px 'DM Mono',monospace;
+    color:#aaa;
+}
+
+.detected {
+    font:11px 'DM Mono',monospace;
+    color:var(--green);
+    min-height:20px;
+    margin-top:15px;
+}
+
+.lesson-box {
+    text-align:left;
+    background:#202020;
+    border:1px solid #393939;
+    padding:17px;
+    margin-top:18px;
+}
+
+.lesson-box h3 {
+    font-size:13px;
+    margin-bottom:9px;
+}
+
+.lesson-box p {
+    color:#aaa;
+    font-size:12px;
+    line-height:1.8;
+}
+
+.lesson-notes {
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    margin:15px 0;
+}
+
+.lesson-note {
+    background:white;
+    color:black;
+    padding:12px 18px;
+    font-weight:800;
+}
+
+.boss-health {
+    display:flex;
+    justify-content:center;
+    gap:7px;
+    margin:17px 0;
+}
+
+.heart {
+    width:35px;
+    height:7px;
+    background:white;
+    transition:opacity .2s;
+}
+
+.heart.lost {opacity:.15}
+
+footer {
+    border-top:1px solid #222;
+    margin-top:30px;
+    padding:30px;
+    text-align:center;
+    font:9px 'DM Mono',monospace;
+    letter-spacing:3px;
+    color:#555;
+}
+
+@media(max-width:700px) {
+    .bottom-grid {grid-template-columns:1fr}
+    .heading {align-items:start;gap:15px;flex-direction:column}
+    .modal {padding:20px}
+    .modal h2 {font-size:28px}
+    main {padding:20px 12px}
+    header {padding:0 15px}
+}
+
+/* EXPANDED LEARNING FEATURES */
+.feature-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.feature-tab{background:#151515;color:#aaa;border:1px solid #333;padding:11px 15px;font-size:10px;font-weight:800;letter-spacing:1px}
+.feature-tab.active,.feature-tab:hover{background:#f5f5f0;color:#090909;border-color:#f5f5f0}
+.feature-section{display:none;margin-top:18px}
+.feature-section.active{display:block}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.feature-card{background:var(--panel);border:1px solid var(--line);padding:22px;min-width:0}
+.feature-card h2{font-size:18px;margin-bottom:8px}
+.feature-card p,.feature-card li{font-size:12px;line-height:1.8;color:#aaa}
+.feature-card ul{padding-left:18px;margin-top:10px}
+.theory-keyboard{display:flex;position:relative;height:130px;margin:18px 0 10px;user-select:none;touch-action:pan-y}
+.theory-keyboard .white-key{font-size:11px}
+.theory-keyboard .black-key{height:65%;width:5.8%;font-size:8px}
+.key-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.key-legend span{font:10px 'DM Mono',monospace;padding:7px 9px;border:1px solid #444;background:#202020;color:#ddd}
+.key-legend .target{border-color:var(--green);color:var(--green)}
+.theory-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.theory-copy{background:#202020;border:1px solid #393939;padding:16px;margin-top:14px}
+.theory-copy strong{color:#fff}
+.theory-copy p{margin-top:7px}
+.practice-chord{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.practice-chord button{background:#222;border:1px solid #444;color:#eee;padding:10px 14px;font:11px 'DM Mono',monospace}
+.practice-chord button.active{background:#f5f5f0;color:#111}
+.song-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.song-item{background:#202020;border:1px solid #393939;padding:14px;text-align:left;color:#eee}
+.song-item small{display:block;color:#888;margin-top:5px;font:9px 'DM Mono',monospace}
+.piano-tip{font:10px 'DM Mono',monospace;color:#999;margin-top:8px;line-height:1.7}
+#theorySheet{background:#f0efe9;padding:8px;margin-top:14px}
+#theorySheet svg{display:block;width:100%}
+.audio-status{font:9px 'DM Mono',monospace;color:#999;margin-top:9px}
+.white-key.target-key{background:#c9ffb4;color:#111}
+.black-key.target-key{background:#83b86d;color:#111}
+@media(max-width:700px){.feature-grid{grid-template-columns:1fr}.song-list{grid-template-columns:1fr}.feature-card{padding:16px}}
+
+/* Extracted presentation rules */
+.adventure-symbol {
+    font-size: 65px;
+    margin: 15px;
+}
+
+.adventure-title {
+    font-size: 23px;
+}
+
+.song-feature-card {
+    margin-top: 15px;
+}
+
+/* Keyboard accessibility and small-screen safety */
+button:focus-visible,
+.white-key:focus-visible,
+.black-key:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+img, canvas, svg {
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .logo {
+        letter-spacing: 3px;
+    }
+
+    main {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+/* Piano keys are pressed only while the pointer is held down. */
+.white-key, .black-key, .theory-keyboard button {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+
+/* Final polish: keep the original monochrome KEYBOUND look. */
+.stats {gap:20px; flex-wrap:wrap}
+.stat-value {font-variant-numeric:tabular-nums}
+.feature-card, .panel, .modal {min-width:0}
+.practice-chord button:focus-visible, .feature-tab:focus-visible, .btn:focus-visible, .song-item:focus-visible {
+    outline:2px solid var(--green);
+    outline-offset:3px;
+}
+.btn:disabled, button:disabled {opacity:.45;cursor:not-allowed}
+#songSheet:empty {display:none}
+#songSheet svg {display:block;width:100%;height:auto}
+@media (max-width:760px) {
+    .stats {width:100%;justify-content:space-between;gap:12px}
+    .stat-value {font-size:15px}
+    .feature-nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .feature-tab {min-width:0;padding:10px 8px}
+    .game {min-height:220px}
+    .overlay {padding:8px}
+    .modal {padding:18px 14px;max-height:95%}
+    .modal h2 {font-size:clamp(22px,6vw,32px)}
+    .modal-desc {font-size:12px}
+    .sheet {margin:14px auto 8px;padding:5px}
+    .keyboard {height:92px}
+    .theory-keyboard {height:110px}
+}
+@media (max-width:420px) {
+    .logo {font-size:19px}
+    .stats {gap:8px}
+    .stat-value {font-size:13px}
+    .panel {padding:15px}
+    .feature-card {padding:14px}
+    .modal-buttons .btn {padding:10px 11px;font-size:9px}
+}
